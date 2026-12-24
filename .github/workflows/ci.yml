@@ -4,11 +4,13 @@ on:
   workflow_dispatch:
 jobs:
   check:
-    permissions: write-all
+    permissions:
+      contents: read
+      actions: write # deletes older runs
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v3
+        uses: actions/checkout@a37ce9120846195fa4ece8f58b268e6043cb2f26 # v3.7.0
         with:
           fetch-depth: 0
 
@@ -40,7 +42,8 @@ jobs:
       SHOULD_BUILD: ${{ steps.should_build.outputs.SHOULD_BUILD }}
 
   build:
-    permissions: write-all
+    permissions:
+      contents: write # build.yml releases and pushes branch update
     needs: check
     uses: ./.github/workflows/build.yml
     if: ${{ needs.check.outputs.SHOULD_BUILD == 1 }}
